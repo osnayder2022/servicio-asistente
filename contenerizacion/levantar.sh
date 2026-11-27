@@ -13,10 +13,10 @@ fail() {
 command -v docker >/dev/null 2>&1 || fail "Docker debe estar instalado."
 docker compose version >/dev/null 2>&1 || fail "Docker Compose v2 debe estar disponible."
 
-if [[ -z "${GEMINI_API_KEY:-}" ]]; then
-  [[ -f "${ENV_FILE}" ]] || fail "Cree ${ENV_FILE} y configure GEMINI_API_KEY."
-  if grep -Eq '^GEMINI_API_KEY=(|REEMPLACE_CON_SU_CLAVE_DE_GOOGLE_AI_STUDIO)$' "${ENV_FILE}"; then
-    fail "Configure una GEMINI_API_KEY válida en ${ENV_FILE}."
+if [[ -z "${GROQ_API_KEY:-}" ]]; then
+  [[ -f "${ENV_FILE}" ]] || fail "Cree ${ENV_FILE} y configure GROQ_API_KEY."
+  if grep -Eq '^GROQ_API_KEY=(|REEMPLACE_CON_SU_CLAVE_DE_GROQ)$' "${ENV_FILE}"; then
+    fail "Configure una GROQ_API_KEY válida en ${ENV_FILE}."
   fi
 fi
 

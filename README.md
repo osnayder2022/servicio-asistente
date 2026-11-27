@@ -2,11 +2,11 @@
 
 API WebFlux con arquitectura hexagonal y RAG sobre `src/main/resources/corpus.txt`.
 
-Configure una clave gratuita de Google AI Studio antes de iniciarla:
+Configure una clave gratuita de Groq antes de iniciarla:
 
 ```powershell
-$env:GEMINI_API_KEY="su_clave"
-$env:SPRING_AI_MODEL_CHAT="google-genai"
+$env:GROQ_API_KEY="su_clave"
+$env:SPRING_AI_MODEL_CHAT="openai"
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -20,5 +20,3 @@ Content-Type: application/json
 ```
 
 Las preguntas sin coincidencias con el corpus devuelven explícitamente que no existe un protocolo y una lista de fuentes vacía. Las consultas relevantes sin una clave configurada responden `503`.
-# servicio-asistente
-Microservicio de Asistente Clínico
