@@ -4,6 +4,7 @@ import com.vidacruz.asistente.application.port.out.RecuperadorProtocolosPort;
 import com.vidacruz.asistente.domain.model.FragmentoProtocolo;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.charset.Charset;
 import java.text.Normalizer;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -18,12 +19,14 @@ import org.springframework.stereotype.Component;
 /** Recuperador RAG determinista: no entrega contexto si no hay coincidencia significativa. */
 @Component
 public class RecuperadorCorpusLocal implements RecuperadorProtocolosPort {
+    private static final Charset WINDOWS_1252 = Charset.forName("windows-1252");
     private static final Pattern DIACRITICOS = Pattern.compile("\\p{M}");
-    private static final Set<String> STOP_WORDS = Set.of("de", "la", "el", "los", "las", "y", "o", "en", "a", "para", "con", "un", "una", "que", "por", "del", "al", "como", "es", "se", "mi", "su");
+    private static final Set<String> STOP_WORDS = Set.of("de", "la", "el", "los", "las", "y", "o", "en", "a", "para", "con", "un", "una", "que", "por", "del", "al", "como", "es", "se", "mi", "su", "primera");
+    private static final int COINCIDENCIAS_MINIMAS = 1;
     private final List<FragmentoProtocolo> fragmentos;
 
     public RecuperadorCorpusLocal() throws IOException {
-        String corpus = new ClassPathResource("corpus.txt").getContentAsString(StandardCharsets.UTF_8);
+        String corpus = repararCodificacion(new ClassPathResource("corpus.txt").getContentAsString(StandardCharsets.UTF_8));
         this.fragmentos = Arrays.stream(corpus.split("\\R\\s*\\R"))
                 .map(this::aFragmento).toList();
     }
@@ -33,7 +36,7 @@ public class RecuperadorCorpusLocal implements RecuperadorProtocolosPort {
         Set<String> consulta = terminos(pregunta);
         return fragmentos.stream()
                 .map(f -> new Resultado(f, coincidencias(consulta, terminos(f.contenido()))))
-                .filter(r -> r.puntaje() >= 1)
+                .filter(r -> r.puntaje() >= COINCIDENCIAS_MINIMAS)
                 .sorted(Comparator.comparingInt(Resultado::puntaje).reversed())
                 .limit(2)
                 .map(Resultado::fragmento)
@@ -61,6 +64,13 @@ public class RecuperadorCorpusLocal implements RecuperadorProtocolosPort {
     private String normalizar(String texto) {
         return DIACRITICOS.matcher(Normalizer.normalize(texto, Normalizer.Form.NFD))
                 .replaceAll("").toLowerCase(Locale.ROOT);
+    }
+
+    private String repararCodificacion(String texto) {
+        if (!texto.contains("Ã") && !texto.contains("â")) {
+            return texto;
+        }
+        return new String(texto.getBytes(WINDOWS_1252), StandardCharsets.UTF_8);
     }
 
     private record Resultado(FragmentoProtocolo fragmento, int puntaje) { }
