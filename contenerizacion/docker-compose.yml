@@ -1,0 +1,14 @@
+name: servicio-asistente
+
+services:
+  asistente:
+    build:
+      context: ..
+      dockerfile: contenerizacion/Dockerfile
+    image: servicio-asistente:local
+    ports:
+      - "8080:8080"
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      SPRING_AI_MODEL_CHAT: google-genai
+    restart: unless-stopped
