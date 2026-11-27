@@ -13,9 +13,9 @@ RUN ./mvnw -B package -DskipTests
 FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
 
-RUN groupadd --system spring && useradd --system --gid spring spring
+RUN groupadd --system asistente && useradd --system --gid asistente asistente
 COPY --from=build /workspace/target/*.jar app.jar
 
-USER spring:spring
+USER asistente:asistente
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
