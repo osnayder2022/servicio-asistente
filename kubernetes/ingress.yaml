@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: servicio-asistente
+  labels:
+    app.kubernetes.io/name: servicio-asistente
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: asistente.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: servicio-asistente
+                port:
+                  name: http
