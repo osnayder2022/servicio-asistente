@@ -60,6 +60,15 @@ class ConsultaAsistenteControllerTests {
                 .jsonPath("$.fuentes").isEmpty();
     }
 
+    @Test
+    void devuelve503ConMensajeClaroCuandoElProveedorLlmFalla() {
+        consultar("crisis hipertensiva simular fallo")
+                .expectStatus().isEqualTo(503)
+                .expectBody()
+                .jsonPath("$.mensaje")
+                .isEqualTo("El proveedor de LLM no está disponible. Intente nuevamente más tarde.");
+    }
+
     private WebTestClient.ResponseSpec consultar(String pregunta) {
         return webTestClient.post().uri("/asistente/consulta")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -71,7 +80,11 @@ class ConsultaAsistenteControllerTests {
     static class GeneradorDePrueba {
         @Bean
         GeneradorRespuestaPort generadorRespuestaPort() {
-            return (pregunta, contexto) -> Mono.just(contexto.stream()
+            return (pregunta, contexto) -> pregunta.contains("simular fallo")
+                    ? Mono.error(new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
+                    "El proveedor de LLM no está disponible. Intente nuevamente más tarde."))
+                    : Mono.just(contexto.stream()
                     .map(FragmentoProtocolo::contenido)
                     .reduce("", (primero, siguiente) -> primero + "\n" + siguiente));
         }
