@@ -2,6 +2,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: servicio-asistente
+  namespace: vidacruz-prod
   labels:
     app.kubernetes.io/name: servicio-asistente
 spec:
